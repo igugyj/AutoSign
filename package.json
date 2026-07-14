@@ -1,0 +1,17 @@
+{
+  "name": "auto-sign",
+  "version": "1.0.0",
+  "description": "Tampermonkey auto sign-in userscript framework",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "rollup -c -w"
+  },
+  "devDependencies": {
+    "rollup": "^4.34.0",
+    "@rollup/plugin-typescript": "^12.1.0",
+    "tslib": "^2.8.0",
+    "typescript": "^5.7.0"
+  }
+}
