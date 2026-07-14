@@ -4,6 +4,10 @@
   "description": "Tampermonkey auto sign-in userscript framework",
   "private": true,
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/igugyj/AutoSign.git"
+  },
   "scripts": {
     "build": "rollup -c",
     "dev": "rollup -c -w"

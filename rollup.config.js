@@ -13,10 +13,10 @@ function cssStringPlugin() {
 
 const userscriptHeader = `// ==UserScript==
 // @name         AutoSign
-// @namespace    https://github.com/anomalyco/auto-sign
+// @namespace    https://github.com/igugyj/AutoSign
 // @version      1.0.0
-// @description  自动签到框架 - TouchGal + 爱上ASMR
-// @author       anomalyco
+// @description  自动签到框架
+// @author       Pfolg
 // @match        https://www.touchgal.ink/*
 // @match        https://www.a3asmr.com/*
 // @icon         https://www.touchgal.ink/favicon.ico
