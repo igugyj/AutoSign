@@ -17,6 +17,7 @@ const userscriptHeader = `// ==UserScript==
 // @version      1.0.0
 // @description  自动签到框架
 // @author       Pfolg
+// @license      MIT
 // @match        https://www.touchgal.ink/*
 // @match        https://www.a3asmr.com/*
 // @icon         https://www.touchgal.ink/favicon.ico
