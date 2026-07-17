@@ -1,3 +1,4 @@
+import { STRINGS } from '../i18n'
 import type { SiteModule, SignInStatus } from './types'
 import { getModules } from './registry'
 import { showToast } from '../utils/toast'
@@ -29,7 +30,7 @@ async function handleModule(mod: SiteModule): Promise<void> {
     if (isSignedInToday(mod.id)) {
       log(`[AutoSign] ${mod.id} already signed in today, skip`)
       if (getSettings().notifyMode === 'all') {
-        showToast({ text: '今日已签到', success: true })
+        showToast({ text: STRINGS.toast.alreadyDone, success: true })
       }
       return
     }
@@ -49,7 +50,7 @@ async function handleModule(mod: SiteModule): Promise<void> {
     if (status === 'already_done') {
       markSignedInToday(mod.id)
       if (getSettings().notifyMode === 'all') {
-        showToast({ text: '今日已签到', success: true })
+        showToast({ text: STRINGS.toast.alreadyDone, success: true })
       }
       return
     }
@@ -70,10 +71,10 @@ async function handleModule(mod: SiteModule): Promise<void> {
 
     if (success) {
       markSignedInToday(mod.id)
-      showToast({ text: '签到成功', success: true })
+      showToast({ text: STRINGS.toast.success, success: true })
     } else {
       if (getSettings().notifyMode === 'all') {
-        showToast({ text: '签到失败', success: false })
+        showToast({ text: STRINGS.toast.failure, success: false })
       }
     }
   } finally {

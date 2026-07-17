@@ -143,19 +143,17 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 16px;
-  background: #f8f8f8;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
+  padding: 6px 0;
   cursor: pointer;
   font-size: 13px;
-  color: #555;
-  transition: background 0.15s;
+  color: #60a5fa;
+  background: none;
+  border: none;
 }
 
 .auto-sign-settings-btn:hover {
-  background: #f0f0f0;
-  color: #333;
+  color: #3b82f6;
+  text-decoration: underline;
 }
 
 .auto-sign-settings-footer {
@@ -176,6 +174,250 @@
 
 .auto-sign-settings-close-btn:hover {
   background: #3b82f6;
+}
+
+/* Module info panel */
+.auto-sign-modules-overlay {
+  position: fixed;
+  z-index: 999998;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: auto-sign-fade-in 0.2s ease-out forwards;
+}
+
+.auto-sign-modules-panel {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  width: 450px;
+  max-width: 90vw;
+  max-height: 80vh;
+  overflow-y: auto;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  color: #333333;
+  animation: auto-sign-scale-in 0.2s ease-out forwards;
+}
+
+.auto-sign-modules-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.auto-sign-modules-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: #999;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.auto-sign-modules-close:hover {
+  background: #f5f5f5;
+  color: #333;
+}
+
+.auto-sign-module-card {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.auto-sign-module-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+}
+
+.auto-sign-module-name {
+  color: #333;
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.auto-sign-module-name:hover {
+  color: #60a5fa;
+}
+
+.auto-sign-module-toggle {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  font-size: 12px;
+  color: #888;
+  cursor: pointer;
+}
+
+.auto-sign-module-toggle:hover {
+  color: #60a5fa;
+}
+
+.auto-sign-module-detail {
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.auto-sign-module-description {
+  padding: 0 20px 8px;
+  font-size: 13px;
+  color: #666;
+}
+
+.auto-sign-module-meta {
+  padding: 0 20px 8px;
+  font-size: 12px;
+  color: #888;
+  line-height: 1.8;
+}
+
+.auto-sign-module-meta a {
+  color: #60a5fa;
+  text-decoration: none;
+}
+
+.auto-sign-module-meta a:hover {
+  text-decoration: underline;
+}
+
+.auto-sign-module-notes {
+  padding: 0 20px 12px;
+  font-size: 12px;
+  color: #aaa;
+  font-style: italic;
+}
+
+.auto-sign-modules-footer {
+  padding: 12px 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Panel */
+.auto-sign-panel-overlay {
+  position: fixed;
+  z-index: 999998;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: auto-sign-fade-in 0.2s ease-out forwards;
+}
+
+.auto-sign-panel {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  width: 450px;
+  max-width: 90vw;
+  max-height: 80vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  color: #333333;
+  display: flex;
+  flex-direction: column;
+  animation: auto-sign-scale-in 0.2s ease-out forwards;
+}
+
+.auto-sign-panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.auto-sign-panel-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: #999;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.auto-sign-panel-close:hover {
+  background: #f5f5f5;
+  color: #333;
+}
+
+.auto-sign-panel-tabs {
+  display: flex;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.auto-sign-panel-tab {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  font-size: 13px;
+  color: #888;
+  cursor: pointer;
+  border: none;
+  background: none;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.auto-sign-panel-tab:hover {
+  color: #333;
+}
+
+.auto-sign-panel-tab--active {
+  color: #60a5fa;
+  border-bottom-color: #60a5fa;
+  font-weight: 500;
+}
+
+.auto-sign-panel-content {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* About page */
+.auto-sign-about-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 14px;
+}
+
+.auto-sign-about-row:last-child {
+  border-bottom: none;
+}
+
+.auto-sign-about-label {
+  width: 60px;
+  color: #888;
+  flex-shrink: 0;
+}
+
+.auto-sign-about-value {
+  color: #333;
+}
+
+.auto-sign-about-link {
+  color: #60a5fa;
+  text-decoration: none;
+}
+
+.auto-sign-about-link:hover {
+  text-decoration: underline;
 }
 
 @keyframes auto-sign-fade-in {

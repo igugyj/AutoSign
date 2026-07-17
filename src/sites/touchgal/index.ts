@@ -25,6 +25,7 @@ const FETCH_OPTS = {
 export const touchgalModule: SiteModule = {
   id: "touchgal",
   match: MODULE_INFO.match,
+  info: MODULE_INFO,
 
   async detect(): Promise<SignInStatus> {
     try {

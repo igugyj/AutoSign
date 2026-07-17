@@ -1,0 +1,41 @@
+export const STRINGS = {
+  panel: {
+    title: 'AutoSign',
+    tabSettings: '设置',
+    tabModules: '模块信息',
+    tabAbout: '关于',
+    menuCommand: 'AutoSign 面板',
+  },
+  settings: {
+    groupNotify: '通知模式',
+    optionAll: '显示所有通知（成功+失败）',
+    optionEssential: '只显示必要通知（仅成功）',
+    logLabel: '打印日志到控制台',
+    btnTest: '测试通知',
+    btnClear: '清除今日签到记录',
+    btnCleared: '已清除',
+    toastTest: '测试通知',
+  },
+  moduleInfo: {
+    empty: '暂无已注册模块',
+    labelType: '类型',
+    labelVersion: '版本',
+    labelMatch: '匹配',
+    labelAuthor: '作者',
+    labelNotes: '备注',
+    toggleOpen: '详情 ▸',
+    toggleClose: '详情 ▾',
+  },
+  about: {
+    labelVersion: '版本',
+    labelRepo: '仓库',
+    labelAuthor: '作者',
+    labelFeedback: '反馈',
+    labelLicense: '许可',
+  },
+  toast: {
+    success: '签到成功',
+    failure: '签到失败',
+    alreadyDone: '今日已签到',
+  },
+}

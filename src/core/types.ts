@@ -15,6 +15,7 @@ export interface ModuleInfo {
 export interface SiteModule {
   id: string
   match: string | string[]
+  info?: ModuleInfo
   detect(): Promise<SignInStatus>
   signIn(): Promise<boolean>
 }

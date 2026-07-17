@@ -40,6 +40,7 @@ function extractDtapi(html: string): Record<string, string> | null {
 export const a3asmrModule: SiteModule = {
   id: "a3asmr",
   match: MODULE_INFO.match,
+  info: MODULE_INFO,
 
   async detect(): Promise<SignInStatus> {
     const doc = await fetchMissionPage();

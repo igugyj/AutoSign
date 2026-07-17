@@ -1,4 +1,7 @@
 import typescript from '@rollup/plugin-typescript'
+import { readFileSync } from 'node:fs'
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8'))
 
 function cssStringPlugin() {
   return {
@@ -14,7 +17,7 @@ function cssStringPlugin() {
 const userscriptHeader = `// ==UserScript==
 // @name         AutoSign
 // @namespace    https://github.com/igugyj/AutoSign
-// @version      1.0.0
+// @version      ${pkg.version}
 // @description  自动签到框架
 // @author       Pfolg
 // @license      MIT
@@ -35,6 +38,23 @@ export default {
   },
   plugins: [
     cssStringPlugin(),
+    {
+      name: 'version-replace',
+      transform(code, id) {
+        if (id.endsWith('/about.ts') || id.endsWith('\\about.ts')) {
+          return { code: code.replace('__APP_VERSION__', pkg.version), map: null }
+        }
+      }
+    },
+    {
+      name: 'module-separator',
+      transform(code, id) {
+        const m = id.replace(/\\/g, '/').match(/\/sites\/([^/]+)\/index\.ts$/)
+        if (m) {
+          return { code: `/* ----- [${m[1]}] ----- */\n${code}\n/* ----- [/${m[1]}] ----- */`, map: null }
+        }
+      }
+    },
     typescript(),
   ],
 }

@@ -2,7 +2,7 @@ import { registerModule } from './core/registry'
 import { touchgalModule } from './sites/touchgal/index'
 import { a3asmrModule } from './sites/a3asmr/index'
 import { run } from './core/runner'
-import './utils/settings-ui'
+import './ui/panel'
 import { log } from './utils/log'
 
 log(`[AutoSign] Starting up`)
