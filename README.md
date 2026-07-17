@@ -17,20 +17,25 @@ npm run build
 npm run dev     # 监听模式，自动重新构建
 ```
 
+无 lint / test / typecheck 命令。
+
 ## 架构
 
 ```
 src/
 ├── index.ts       入口 → 注册模块 → 启动调度器
-├── core/          框架核心
+├── style.css      所有 CSS 集中于此
+├── i18n.ts        UI 展示文字集中管理
+├── core/          框架核心（types / registry / runner）
 ├── sites/         站点模块（列表见 docs/sites.md）
-└── utils/         通用工具
+├── ui/            标签面板（设置 / 模块信息 / 关于）
+└── utils/         通用工具（dom / toast / icons / log / settings / storage）
 ```
 
 ## 添加新站点
 
 1. 创建 `src/sites/<name>/config.ts` — 选择器和 API 端点
-2. 创建 `src/sites/<name>/index.ts` — 实现 `SiteModule` 接口
+2. 创建 `src/sites/<name>/index.ts` — 实现 `SiteModule` 接口（含 `info: MODULE_INFO`）
 3. 在 `src/index.ts` 中 `import` 并 `registerModule()`
 4. 在 `rollup.config.js` 的 banner 中追加 `@match` 规则
 
@@ -38,11 +43,12 @@ src/
 
 - 存储：`localStorage`
 - Key：`auto-sign_sign_{siteId}_{yyyy-mm-dd}`
-- 当日已签则跳过；签到成功才写入
+- 签到成功或 `detect` 返回 `already_done` 时才写入；当日已签则跳过
 
 ## 配置
 
-点击 Tampermonkey 菜单 → **AutoSign 设置**：
+点击 Tampermonkey 菜单 → **AutoSign 面板**：
 
-- 通知模式：`all`（显示全部） / `essential`（仅成功）
-- 打印日志：控制台输出调试信息
+- **设置**标签：通知模式（全部 / 仅成功）、日志开关
+- **模块信息**标签：查看各站点元数据（展开详情、标题跳转站点）
+- **关于**标签：版本、仓库、反馈 Issues

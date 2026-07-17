@@ -1,88 +1,94 @@
 # AutoSign
 
-油猴自动签到框架，TypeScript + Rollup，构建为单文件 `.user.js`。
+油猴自动签到框架，TypeScript + Rollup，构建为单 `.user.js`。
 
 ## Build
 
 ```bash
-npm run build     # 产出 dist/auto-sign.user.js
-npm run dev       # 监听模式，自动重新构建
+npm run build     # → dist/auto-sign.user.js
+npm run dev       # 监听模式
 ```
 
-产物直接拖入 Tampermonkey 使用。
+无测试 / lint / typecheck 命令。
+
+CI (`.github/workflows/build.yml`): 手动触发 → `npm ci && npm run build` → force-push 到 `dist` 分支。
 
 ## Architecture
 
 ```
 src/
-├── index.ts        入口：注入 style.css → 启动调度器
-├── style.css       所有 CSS 集中于此（不分散到模块）
+├── index.ts         入口：注册模块 → 启动调度器
+├── style.css        所有 CSS 集中于此
+├── i18n.ts          UI 展示文字集中管理
 ├── core/
-│   ├── types.ts    SiteModule 接口定义
-│   ├── registry.ts 模块注册表
-│   └── runner.ts   调度器：match → detect → signIn
+│   ├── types.ts     SiteModule + ModuleInfo + SignInStatus
+│   ├── registry.ts  registerModule() + getModules()
+│   └── runner.ts    页面 match → detect → signIn, 30s interval
 ├── sites/
-│   └── touchgal/
-│       ├── index.ts  签到实现
-│       └── config.ts 选择器常量
-└── utils/
-    ├── dom.ts       DOM 工具（waitForElement, clickElement）
-    └── toast.ts     Toast 创建（引用 style.css 中的类名）
+│   ├── touchgal/    API 优先 (POST /api/user/status/check-in), DOM 降级
+│   └── a3asmr/      纯 API (fetch /mission → 提取 dtapi → POST REST)
+├── ui/              标签面板: settings / module-info / about
+└── utils/           dom, toast, icons (内联 SVG), log, settings, storage
 ```
 
-## Daily sign-in state
+## Adding a site
 
-- Store: `localStorage`
-- Key: `auto-sign_sign_{siteId}_{yyyy-mm-dd}`
-- If today's record exists, the module is skipped entirely (no detect, no DOM interaction)
-- Record is written only on sign-in success; failure keeps the slot open for retry on next page load
+1. `src/sites/<name>/config.ts` — 选择器 / API 端点
+2. `src/sites/<name>/index.ts` — 实现 `SiteModule`（含 `info: MODULE_INFO`）
+3. `src/index.ts` — `import` + `registerModule()`
+4. `rollup.config.js` — banner 追加 `@match`
 
-## Adding a new site
-
-1. Create `src/sites/<site>/config.ts` with URL match and selectors
-2. Create `src/sites/<site>/index.ts` implementing `SiteModule` interface
-3. Register in `src/core/registry.ts`
-4. Add `@match` rule in `src/index.ts` banner
-
-## SiteModule interface
+### SiteModule
 
 ```typescript
 interface SiteModule {
   id: string
   match: string | string[]
-  detect(): Promise<'already_done' | 'ready' | 'not_logged_in' | 'not_applicable'>
+  info?: ModuleInfo          // 带元数据供面板显示
+  detect(): Promise<SignInStatus>
   signIn(): Promise<boolean>
 }
 ```
 
-Sign-in is DOM-based (detect elements + simulate click), not API calls.
+`MODULE_INFO` 在每个站点文件的模块级定义，含 `name`/`match`/`type`/`author`/`updated`/`version`/`description`/`notes`。
 
-## TouchGal module
+## Sign-in state (localStorage)
 
-- **Logged in detection**: `[data-slot="trigger"][aria-haspopup="true"]` user avatar
-- **Sign-in status**: Open dropdown → find `[data-key="check"]` menu item
-  - `aria-disabled="true"` or text "签到过啦" → already done
-  - Text "今日签到" → ready
-- **Sign-in action**: Click `[data-key="check"]` menu item
-- **Not logged in**: Avatar trigger not present → skip silently
+- Key: `auto-sign_sign_{siteId}_{yyyy-mm-dd}`
+- 签到成功或 `detect` 返回 `already_done` 时才写入
+- 检查到记录则跳过该模块
 
-## Style rules
+## Styling
 
-- All CSS in `src/style.css` only, no inline styles
-- Colors: white (`#ffffff`), light blue accent (`#60a5fa`)
-- Icons: Font Awesome CDN (`fa-check-circle` success, `fa-times-circle` failure — no emoji)
-- Toast position: fixed bottom-right, rounded, shadow
+- 所有 CSS 在 `src/style.css`，无内联样式
+- 图标：`src/utils/icons.ts`（内联 SVG），无 CDN
+- 颜色：白色 + `#60a5fa` 点缀
 
-## Toast animation sequence
+## Toast
 
-| Phase | Time | Action |
-|---|---|---|
-| Slide in | 0s → 0.3s | `translateX(100%)` → `translateX(0)` |
-| Text fold | 2s → 2.3s | `max-width` → 0, collapse text |
-| Slide left | 2.3s → 2.8s | `translateX` → left to icon only |
-| Fade out | 4s → 4.5s | `opacity` → 0 |
-| Remove | 4.5s | DOM remove |
+slide-in (0.3s) → 停留 3s → fade-out (opacity 0.5s) → remove at 3.5s。
+成功：蓝色边框；失败：红色边框。
 
-Success: show toast with "签到成功" text.
-Failure: show toast with "签到失败" text, accent border in light red.
-Skip (already done / not logged in): no toast, no notification at all.
+## Rollup quirks
+
+- `css-string` 插件：`.css` 文件转为 JS 字符串，运行时注入
+- `version-replace` 插件：`__APP_VERSION__` → `package.json` 的 version
+- `module-separator` 插件：构建产物中用 `/* ----- [<name>] ----- */` 包裹每个站点模块
+- `@match` 规则在 banner 中，需手动添加
+- 无额外 bundle 拆分
+
+## clickElement
+
+`src/utils/dom.ts` — 依次 dispatch `mousedown` → `mouseup` → `click`（原生 `MouseEvent`, bubbles: true），不直接用 `el.click()`。
+
+## 设置
+
+- Tampermonkey 菜单 → "AutoSign 面板"
+- 通知模式：`all`（全部显示）/ `essential`（仅成功）
+- 日志开关：控制台 `[AutoSign - *]` 格式输出
+
+## 签到策略
+
+- `runner.ts` 的 `pendingLocks`（Set）防止同一模块并发 `handleModule`
+- 30s interval 重试未签到模块
+- 每个站点模块按自己方式签到（API 或 DOM），不做统一请求封装
