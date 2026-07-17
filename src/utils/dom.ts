@@ -34,7 +34,9 @@ export function waitForElement(selector: string, timeout = 8000): Promise<Elemen
 export function clickElement(el: Element): void {
   if (el instanceof HTMLElement) {
     log(`${LOG} Clicking element: ${el.tagName.toLowerCase()}`)
-    el.click()
+    el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+    el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }))
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
   } else {
     log(`${LOG} Cannot click non-HTMLElement: ${el.tagName}`)
   }

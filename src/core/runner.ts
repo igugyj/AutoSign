@@ -5,6 +5,8 @@ import { isSignedInToday, markSignedInToday } from '../utils/storage'
 import { log } from '../utils/log'
 import { getSettings } from '../utils/settings'
 
+const pendingLocks = new Set<string>()
+
 function urlMatches(url: string, pattern: string): boolean {
   if (pattern === '*') return true
   const regex = new RegExp('^' + pattern.replace(/\*/g, '.*') + '$')
@@ -17,55 +19,65 @@ function isSiteMatch(mod: SiteModule, url: string): boolean {
 }
 
 async function handleModule(mod: SiteModule): Promise<void> {
-  if (isSignedInToday(mod.id)) {
-    log(`[AutoSign] ${mod.id} already signed in today, skip`)
-    if (getSettings().notifyMode === 'all') {
-      showToast({ text: '今日已签到', success: true })
-    }
+  if (pendingLocks.has(mod.id)) {
+    log(`[AutoSign] ${mod.id} already being processed, skip`)
     return
   }
+  pendingLocks.add(mod.id)
 
-  log(`[AutoSign] Detecting site: ${mod.id}`)
-
-  let status: SignInStatus
   try {
-    status = await mod.detect()
-  } catch {
-    log(`[AutoSign] Detect error on ${mod.id}, skip`)
-    return
-  }
-
-  log(`[AutoSign] ${mod.id} status: ${status}`)
-
-  if (status === 'already_done') {
-    markSignedInToday(mod.id)
-    if (getSettings().notifyMode === 'all') {
-      showToast({ text: '今日已签到', success: true })
+    if (isSignedInToday(mod.id)) {
+      log(`[AutoSign] ${mod.id} already signed in today, skip`)
+      if (getSettings().notifyMode === 'all') {
+        showToast({ text: '今日已签到', success: true })
+      }
+      return
     }
-    return
-  }
 
-  if (status !== 'ready') return
+    log(`[AutoSign] Detecting site: ${mod.id}`)
 
-  log(`[AutoSign] Signing in: ${mod.id}`)
-
-  let success: boolean
-  try {
-    success = await mod.signIn()
-  } catch {
-    log(`[AutoSign] Sign-in error on ${mod.id}, skip`)
-    return
-  }
-
-  log(`[AutoSign] ${mod.id} sign-in result: ${success}`)
-
-  if (success) {
-    markSignedInToday(mod.id)
-    showToast({ text: '签到成功', success: true })
-  } else {
-    if (getSettings().notifyMode === 'all') {
-      showToast({ text: '签到失败', success: false })
+    let status: SignInStatus
+    try {
+      status = await mod.detect()
+    } catch {
+      log(`[AutoSign] Detect error on ${mod.id}, skip`)
+      return
     }
+
+    log(`[AutoSign] ${mod.id} status: ${status}`)
+
+    if (status === 'already_done') {
+      markSignedInToday(mod.id)
+      if (getSettings().notifyMode === 'all') {
+        showToast({ text: '今日已签到', success: true })
+      }
+      return
+    }
+
+    if (status !== 'ready') return
+
+    log(`[AutoSign] Signing in: ${mod.id}`)
+
+    let success: boolean
+    try {
+      success = await mod.signIn()
+    } catch {
+      log(`[AutoSign] Sign-in error on ${mod.id}, skip`)
+      return
+    }
+
+    log(`[AutoSign] ${mod.id} sign-in result: ${success}`)
+
+    if (success) {
+      markSignedInToday(mod.id)
+      showToast({ text: '签到成功', success: true })
+    } else {
+      if (getSettings().notifyMode === 'all') {
+        showToast({ text: '签到失败', success: false })
+      }
+    }
+  } finally {
+    pendingLocks.delete(mod.id)
   }
 }
 
