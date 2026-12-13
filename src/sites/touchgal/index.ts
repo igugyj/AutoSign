@@ -5,12 +5,12 @@ import { log } from "../../utils/log";
 
 const MODULE_INFO: ModuleInfo = {
   name: "TouchGal",
-  match: "https://www.touchgal.ink/*",
+  match: "https://www.touchgal.pro/*",
   type: "api+dom",
   author: "Pfolg",
   authorUrl: "https://github.com/igugyj",
   updated: "2026-07-14",
-  version: "1.0.0",
+  version: "1.0.1",
   description: "TouchGal 一站式 Galgame 社区签到",
   notes: "API 优先，失败回退到 DOM 点击",
 };

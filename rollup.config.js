@@ -21,12 +21,12 @@ const userscriptHeader = `// ==UserScript==
 // @description  自动签到框架
 // @author       Pfolg
 // @license      MIT
-// @match        https://www.touchgal.ink/*
+// @match        https://www.touchgal.pro/*
 // @match        https://www.a3asmr.com/*
-// @icon         https://www.touchgal.ink/favicon.ico
+// @icon         https://www.touchgal.pro/favicon.ico
 // @grant        GM_registerMenuCommand
 // @run-at       document-idle
-// ==/UserScript==`
+// ==/UserScript==`;
 
 export default {
   input: 'src/index.ts',
